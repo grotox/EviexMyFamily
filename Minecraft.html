@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Чёрная дыра ✦ Ты и я</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #000;
+            overflow: hidden;
+            font-family: 'Georgia', serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            width: 100vw;
+            height: 100vh;
+        }
+        canvas#spaceCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        .floating-photo {
+            position: fixed;
+            z-index: 25;
+            cursor: pointer;
+            width: 110px;
+            height: 110px;
+            border-radius: 18px;
+            object-fit: cover;
+            border: 2px solid rgba(0, 180, 255, 0.5);
+            box-shadow: 0 0 20px rgba(0, 140, 255, 0.5), 0 0 50px rgba(0, 100, 255, 0.25);
+            transition: transform 0.3s, box-shadow 0.3s;
+            animation: levitate var(--duration) ease-in-out infinite;
+            animation-delay: var(--delay);
+        }
+        .floating-photo:hover {
+            transform: scale(1.15);
+            box-shadow: 0 0 35px rgba(0, 200, 255, 0.8), 0 0 80px rgba(0, 140, 255, 0.5);
+        }
+
+        @keyframes levitate {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-14px); }
+        }
+
+        #photo1 { left: 3%; top: 10%; --duration: 3.4s; --delay: 0s; }
+        #photo2 { left: 3%; top: 50%; --duration: 3.8s; --delay: 0.6s; }
+        #photo3 { right: 3%; top: 10%; --duration: 3.2s; --delay: 0.3s; }
+        #photo4 { right: 3%; top: 50%; --duration: 3.6s; --delay: 0.9s; }
+
+        @media(max-width:600px) {
+            .floating-photo { width: 80px; height: 80px; border-radius: 14px; }
+        }
+
+        .couple {
+            position: fixed;
+            bottom: 10%;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+            pointer-events: none;
+        }
+        .couple img {
+            width: 260px;
+            height: auto;
+            filter: drop-shadow(0 0 30px rgba(80, 200, 255, 1))
+                    drop-shadow(0 0 70px rgba(0, 140, 255, 0.85))
+                    drop-shadow(0 14px 26px rgba(0,0,0,0.9));
+        }
+        @media(max-width:600px) { .couple img { width: 170px; } }
+        
+        .special-star {
+            position: fixed;
+            top: 38%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 30;
+            font-size: 44px;
+            cursor: pointer;
+            animation: floatStar 3.2s ease-in-out infinite;
+            filter: drop-shadow(0 0 30px #ffffff) drop-shadow(0 0 60px #a0d0ff) drop-shadow(0 0 100px #4080ff);
+            transition: 0.3s;
+            color: #ffffff;
+            text-shadow: 0 0 20px #ffffff, 0 0 40px #a0d0ff, 0 0 80px #4080ff;
+        }
+        .special-star:hover {
+            filter: drop-shadow(0 0 50px #ffffff) drop-shadow(0 0 90px #b8e0ff) drop-shadow(0 0 140px #6090ff);
+            transform: translate(-50%, -50%) scale(1.32);
+            color: #fff;
+            text-shadow: 0 0 30px #ffffff, 0 0 60px #b8e0ff, 0 0 120px #6090ff;
+        }
+        @keyframes floatStar {
+            0%, 100% { transform: translate(-50%, -50%) translateY(0); }
+            50% { transform: translate(-50%, -50%) translateY(-18px); }
+        }
+        .hint {
+            position: fixed;
+            bottom: 6%;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 30;
+            color: rgba(200, 220, 255, 0.8);
+            font-size: 12px;
+            letter-spacing: 3px;
+            animation: hintFade 3s infinite;
+            pointer-events: none;
+        }
+        @keyframes hintFade {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.9; }
+        }
+        .text-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 90;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: 0.7s;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+        .text-backdrop.active { opacity: 1; pointer-events: auto; }
+        .text-card {
+            position: relative;
+            max-width: 700px;
+            width: 90%;
+            max-height: 80vh;
+            background: rgba(10, 15, 30, 0.5);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-radius: 32px;
+            padding: 36px 24px;
+            box-shadow: 0 0 90px rgba(0, 160, 255, 0.4), inset 0 0 30px rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(0, 180, 255, 0.3);
+            overflow-y: auto;
+            color: #f0e4d8;
+            text-align: center;
+            line-height: 1.9;
+            font-size: 14px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(0, 180, 255, 0.4) transparent;
+        }
+        .text-card h2 {
+            font-size: 23px;
+            margin-bottom: 16px;
+            color: #b8e0ff;
+            text-shadow: 0 0 22px rgba(0, 160, 255, 0.9);
+        }
+        .text-card .heart-end { font-size: 32px; margin-top: 26px; animation: beatHeart 1.1s infinite; }
+        .close-btn {
+            position: fixed;
+            top: 26px;
+            right: 36px;
+            z-index: 100;
+            font-size: 36px;
+            color: #b8e0ff;
+            cursor: pointer;
+            text-shadow: 0 0 18px rgba(0, 140, 255, 0.8);
+            opacity: 0;
+            pointer-events: none;
+            transition: 0.35s;
+        }
+        .close-btn.active { opacity: 1; pointer-events: auto; }
+        .close-btn:hover { transform: scale(1.25); color: #d0e8ff; }
+        @keyframes beatHeart {
+            0%, 100% { transform: scale(1); }
+            15% { transform: scale(1.28); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.2); }
+            60% { transform: scale(1); }
+        }
+
+        .pinned-photo {
+            position: fixed;
+            z-index: 95;
+            width: 150px;
+            height: 150px;
+            border-radius: 18px;
+            object-fit: cover;
+            border: 2px solid rgba(0, 200, 255, 0.8);
+            box-shadow: 0 0 25px rgba(0, 180, 255, 0.7), 0 0 60px rgba(0, 120, 255, 0.4);
+            display: none;
+        }
+        .pinned-photo.visible {
+            display: block;
+        }
+
+        #hisPhoto {
+            object-position: top right;
+        }
+
+        .photo-decor {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+        .decor-emoji {
+            position: absolute;
+            font-size: 28px;
+            opacity: 0.7;
+            animation: floatEmoji var(--dur) ease-in-out infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+        @keyframes floatEmoji {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(10deg); }
+        }
+        .decor-emoji.e1 { top: 10px; left: 15px; --dur: 3s; }
+        .decor-emoji.e2 { top: 10px; right: 15px; --dur: 3.5s; animation-delay: 0.5s; }
+        .decor-emoji.e3 { bottom: 10px; left: 15px; --dur: 2.8s; animation-delay: 1s; }
+        .decor-emoji.e4 { bottom: 10px; right: 15px; --dur: 3.2s; animation-delay: 0.2s; }
+
+        .photo-text {
+            position: relative;
+            z-index: 2;
+            background: rgba(20, 30, 50, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid rgba(0, 200, 255, 0.4);
+            box-shadow: 0 0 25px rgba(0, 180, 255, 0.3);
+            color: #fff;
+            font-size: 14px;
+            line-height: 1.8;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="spaceCanvas"></canvas>
+
+    <img src="https://i.postimg.cc/NjfLkwbj/c773a9a93c522fbdc665b940e4f94361.jpg" class="floating-photo" id="photo1" alt="Фото 1">
+    <img src="https://i.postimg.cc/QNQp6hg7/33df14beaf8e4b76a956c01f3d0aa162.jpg" class="floating-photo" id="photo2" alt="Фото 2">
+    <img src="https://i.postimg.cc/sX3LJp7g/0ec31681dbb2e25e3a08f742f7cbbcf3.jpg" class="floating-photo" id="photo3" alt="Фото 3">
+    <img src="https://i.postimg.cc/jqySkTpw/682f342b676d8dcd29447d82496eade6.jpg" class="floating-photo" id="photo4" alt="Фото 4">
+
+    <img src="https://i.postimg.cc/bwHW87j2/27a18507b4ef23152c5aed9d73095487.jpg" class="pinned-photo" id="hisPhoto" alt="Он">
+    <img src="https://i.postimg.cc/Jnt2NtHs/3f8f677cf07896828729aa728643df91.jpg" class="pinned-photo" id="herPhoto" alt="Она">
+
+    <div class="couple">
+        <img src="https://i.postimg.cc/HWVq5vbP/photo-2026-07-08-20-08-41-removebg-preview.png" alt="Мы">
+    </div>
+
+    <div class="special-star" id="specialStar" title="Нажми ✦">˗ˏˋ ♡ ˎˊ˗</div>
+    <div class="hint" id="hint">✧ нажми на звёздочку ✧</div>
+
+    <div class="text-backdrop" id="textBackdrop">
+        <div class="text-card" id="textCard">
+            <h2>˗ˏˋ ♡ ˎˊ˗</h2>
+            <p>Спасибо тебе за каждую минуту рядом. За твоё терпение. За твою заботу. За твою искренность. За твою любовь. За то, что однажды не прошла мимо какого-то мальчишки с ником baisangur, а осталась в его жизни настолько, что теперь он не представляет без тебя ни одного своего завтра.</p><br>
+            <p>И знаешь… чем больше проходит времени, тем сильнее я понимаю одну очень простую вещь. Любовь — это ведь не только громкие слова. Любовь — это помнить каждую мелочь о человеке. Любовь — это замечать то, чего не замечают другие. Любовь — это радоваться самым маленьким вещам только потому, что они связаны с тобой.</p><br>
+            <p>Я до сих пор не могу спокойно смотреть на подаренные тобой часы. Правда не могу. Каждый раз, когда я поднимаю руку и вижу их на своём запястье, внутри появляется такое странное, но невероятно тёплое чувство. Я ведь ношу не просто часы. Я будто ношу с собой частичку тебя. Они постоянно напоминают мне о том, сколько любви ты вложила в этот подарок. Я не хочу их снимать. Вообще не хочу. Потому что, пока они на моей руке, у меня такое ощущение, будто ты всегда где-то рядом со мной.</p><br>
+            <p>И брелочки… Божеее… Ты даже представить себе не можешь, насколько они стали для меня дорогими. Для кого-то это просто маленькие фигурки. А для меня они бесценны. Потому что их выбирала моя девочка. Потому что к ним прикасались твои руки. Потому что они приехали ко мне от самого родного человека во всей моей жизни. Каждый раз, когда я беру их в руки, я невольно улыбаюсь. И сразу думаю: «Это же она… Это моя жёнушка подарила мне.»</p><br>
+            <p>Особенно Скирк… Я вообще не могу спокойно смотреть на этот брелочек. Каждый раз, когда замечаю его, сразу вспоминаю тебя. И мне становится так тепло, что словами этого вообще не передать. Возможно, кто-то со стороны посмотрит и скажет: «Ну брелок и брелок». Но для меня это намного больше. Потому что настоящая ценность никогда не измеряется деньгами. Она измеряется тем, кто подарил эту вещь и с какой любовью он это сделал.</p><br>
+            <p>Мне кажется, что со временем весь наш будущий дом будет состоять из таких маленьких сокровищ. Где-то будут лежать эти брелочки. Где-то будут стоять мои часы. Где-то будут лежать твои записки, наши фотографии, рисунки, какие-нибудь смешные мелочи, билеты, открытки. И каждый раз, проходя мимо них, мы будем вспоминать целые истории нашей жизни. Не потому что эти вещи дорогие. А потому что каждая из них хранит частичку нашей любви.</p><br>
+            <p>Я вообще стал другим человеком рядом с тобой. И это не красивые слова. Это правда. Ты изменила меня настолько сильно, что иногда я сам себя не узнаю. Раньше я жил одним днём. Мне было всё равно, что будет завтра. Я редко думал о будущем. А сейчас… сейчас я строю планы на годы вперёд. И в каждом из них есть ты.</p><br>
+            <p>Я представляю, как однажды приду домой после работы, а ты встретишь меня своей улыбкой. Как я сразу подойду к тебе, крепко обниму, уткнусь носом в твою шею и несколько минут вообще не отпущу тебя. Потому что наконец-то не нужно будет прощаться, заканчивать звонки и говорить «спокойной ночи» через экран. Ты просто будешь рядом. Настоящая. Живая. Моя.</p><br>
+            <p>Я представляю наши вечера. Как мы вместе готовим что-нибудь на кухне, смеёмся, спорим из-за какой-нибудь ерунды, потом сами же начинаем смеяться над собой. Как смотрим фильмы, где ты постепенно засыпаешь у меня на плече, а я вместо фильма смотрю только на тебя и думаю: «Какая же она у меня красивая…»</p><br>
+            <p>Представляю, как однажды услышу маленькие шаги по квартире. Как наше чудо побежит к нам, а мы посмотрим друг на друга и поймём, что когда-то всё это было всего лишь мечтой, о которой мы писали друг другу поздними ночами. И в тот момент я ещё раз скажу тебе спасибо. За нас. За нашу семью. За жизнь, которую мы построили вместе.</p><br>
+            <p>И если однажды кто-нибудь спросит меня, что стало самым правильным событием в моей жизни, я без единой секунды раздумий отвечу: тот день, когда судьба свела меня с одной очень любопытной девочкой, которая сначала наблюдала за мной на сервере, потом испугалась моего «бууу», потом дала мне свой ВК, а спустя время незаметно для нас обоих стала моим домом, моей семьёй и смыслом каждого нового дня. Я до сих пор иногда смотрю на тебя и не могу поверить, что именно ты выбрала меня. Среди миллиардов людей именно меня. Со всеми моими недостатками, ошибками, сложным характером, ревностью, переживаниями… И ты всё равно осталась. Всё равно продолжаешь любить меня. Всё равно называешь меня своим мужем.</p><br>
+            <p>И знаешь… я обещаю тебе одну вещь.</p><br>
+            <p>Я никогда не перестану выбирать тебя.</p><p>Не только сегодня.</p><p>Не только завтра.</p><p>Каждый новый день.</p><p>Снова и снова.</p><p>Пока бьётся моё сердце.</p><br>
+            <p>Потому что ты — не просто любовь всей моей жизни. Ты человек, рядом с которым я наконец понял, что значит слово «дом». Не место. Не город. Не квартира.</p><p>А человек.</p><br>
+            <p>Ты — мой дом.</p><p>Моя семья.</p><p>Моё спокойствие.</p><p>Моя самая большая гордость.</p><p>Моё счастье.</p><br>
+            <p>И если бы мне дали прожить жизнь заново тысячу раз, я бы тысячу раз снова искал только одну девочку. Ту самую, которая однажды испугалась моего «бууу», а потом стала самым дорогим человеком во всей моей жизни.</p><br>
+            <p>Люблю тебя безумно. Сегодня. Завтра. Через десять лет. Через пятьдесят. До последнего удара моего сердца. И если любовь действительно существует после этой жизни, то и там я всё равно найду тебя, тихонько обниму и скажу: «Вот ты где… А я ведь всё это время искал только тебя.» ❤️</p>
+            <div class="heart-end">❤️</div>
+        </div>
+    </div>
+    <div class="close-btn" id="closeBtn">✕</div>
+
+    <!-- ОДИН ПЛЕЕР, БЕЗ ЗАТУХАНИЙ -->
+    <audio id="bgMusic" style="display:none;" preload="auto" loop>
+        <source src="https://raw.githubusercontent.com/grotox/My-family/main/CastleintheSnow.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        (function() {
+            // --- КОСМОС ---
+            const canvas = document.getElementById('spaceCanvas');
+            const ctx = canvas.getContext('2d');
+            let W, H;
+            function resize() {
+                W = canvas.width = window.innerWidth;
+                H = canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            const bh = {
+                x: W * 0.5,
+                y: H * 0.45,
+                radius: Math.min(W, H) * 0.22,
+            };
+
+            const stars = [];
+            function createStars() {
+                stars.length = 0;
+                for (let i = 0; i < 900; i++) {
+                    const r = Math.random() * 2.2 + 0.4;
+                    const isBright = r > 1.6;
+                    stars.push({
+                        x: Math.random() * W,
+                        y: Math.random() * H,
+                        r,
+                        baseAlpha: isBright ? 0.7 + Math.random() * 0.3 : 0.4 + Math.random() * 0.5,
+                        speed: Math.random() * 0.035 + 0.005,
+                        phase: Math.random() * Math.PI * 2,
+                        color: Math.random() < 0.6 ? 'rgba(180, 220, 255,' : 'rgba(255, 255, 255,',
+                        hasSpikes: isBright && Math.random() < 0.8,
+                        spikeLength: isBright ? 3.2 + Math.random() * 5 : 1.8 + Math.random() * 2.8,
+                    });
+                }
+            }
+            createStars();
+
+            const diskParticles = [];
+            const diskParticleCount = 500;
+            for (let i = 0; i < diskParticleCount; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const dist = bh.radius * (1.1 + Math.random() * 2.0);
+                diskParticles.push({
+                    angle, dist,
+                    speed: 0.002 + Math.random() * 0.007,
+                    size: 0.3 + Math.random() * 1.9,
+                    brightness: 0.6 + Math.random() * 0.4,
+                });
+            }
+
+            const nebulae = [];
+            for (let i = 0; i < 600; i++) {
+                const useBH = Math.random() < 0.5;
+                let x, y;
+                if (useBH) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const dist = bh.radius * (2.5 + Math.random() * 7);
+                    x = bh.x + Math.cos(angle) * dist;
+                    y = bh.y + Math.sin(angle) * dist * 0.7;
+                } else {
+                    x = Math.random() * W;
+                    y = Math.random() * H;
+                }
+                nebulae.push({
+                    x, y,
+                    r: 0.3 + Math.random() * 3.5,
+                    alpha: 0.04 + Math.random() * 0.18,
+                    life: Math.random() * 100,
+                    speed: 0.001 + Math.random() * 0.008,
+                });
+            }
+
+            function drawStars(t) {
+                stars.forEach(s => {
+                    const twinkle = 0.3 + 0.7 * Math.abs(Math.sin(t * s.speed * 8 + s.phase));
+                    const alpha = s.baseAlpha * twinkle;
+                    const color = s.color + alpha + ')';
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fillStyle = color;
+                    ctx.shadowColor = s.color + (alpha * 0.9) + ')';
+                    ctx.shadowBlur = s.r * 4.5;
+                    ctx.fill();
+                    if (s.hasSpikes) {
+                        const spikeAlpha = alpha * 0.7;
+                        const spikeLen = s.spikeLength * s.r;
+                        ctx.beginPath();
+                        ctx.moveTo(s.x - spikeLen, s.y);
+                        ctx.lineTo(s.x + spikeLen, s.y);
+                        ctx.strokeStyle = s.color + spikeAlpha + ')';
+                        ctx.lineWidth = 0.5;
+                        ctx.shadowBlur = spikeLen * 0.9;
+                        ctx.stroke();
+                        ctx.beginPath();
+                        ctx.moveTo(s.x, s.y - spikeLen);
+                        ctx.lineTo(s.x, s.y + spikeLen);
+                        ctx.stroke();
+                        ctx.beginPath();
+                        ctx.moveTo(s.x - spikeLen * 0.7, s.y - spikeLen * 0.7);
+                        ctx.lineTo(s.x + spikeLen * 0.7, s.y + spikeLen * 0.7);
+                        ctx.moveTo(s.x + spikeLen * 0.7, s.y - spikeLen * 0.7);
+                        ctx.lineTo(s.x - spikeLen * 0.7, s.y + spikeLen * 0.7);
+                        ctx.strokeStyle = s.color + (spikeAlpha * 0.8) + ')';
+                        ctx.lineWidth = 0.3;
+                        ctx.shadowBlur = spikeLen * 0.5;
+                        ctx.stroke();
+                    }
+                    ctx.shadowColor = 'transparent';
+                    ctx.shadowBlur = 0;
+                });
+            }
+
+            function drawBlackHole(t) {
+                const cx = bh.x, cy = bh.y, r = bh.radius;
+                const outerGlow = ctx.createRadialGradient(cx, cy, r * 0.9, cx, cy, r * 3.2);
+                outerGlow.addColorStop(0, 'rgba(0, 120, 255, 0.35)');
+                outerGlow.addColorStop(0.5, 'rgba(0, 80, 200, 0.15)');
+                outerGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.beginPath();
+                ctx.arc(cx, cy, r * 3.2, 0, Math.PI * 2);
+                ctx.fillStyle = outerGlow;
+                ctx.fill();
+
+                diskParticles.forEach(p => {
+                    p.angle += p.speed;
+                    const x = cx + Math.cos(p.angle) * p.dist;
+                    const y = cy + Math.sin(p.angle) * p.dist * 0.4;
+                    const flicker = 0.8 + 0.2 * Math.sin(t * 12 + p.angle * 3);
+                    const alpha = p.brightness * flicker * 0.8;
+                    const color = (p.dist < r * 1.35)
+                        ? `rgba(100, 200, 255, ${alpha})`
+                        : `rgba(0, 130, 255, ${alpha})`;
+                    ctx.beginPath();
+                    ctx.arc(x, y, p.size, 0, Math.PI * 2);
+                    ctx.fillStyle = color;
+                    ctx.shadowColor = 'rgba(0, 160, 255, 0.6)';
+                    ctx.shadowBlur = 5;
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                });
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(cx, cy, r * 2.2, 0, Math.PI * 2);
+                ctx.clip();
+                for (let i = 0; i < 25; i++) {
+                    const angle = (t * 0.4 + i * 0.25) % (Math.PI * 2);
+                    const sx = cx + Math.cos(angle) * r * 2.6;
+                    const sy = cy + Math.sin(angle) * r * 2.6 * 0.4;
+                    const endAngle = angle + 0.3;
+                    const ex = cx + Math.cos(endAngle) * r * 0.85;
+                    const ey = cy + Math.sin(endAngle) * r * 0.85 * 0.4;
+                    ctx.beginPath();
+                    ctx.moveTo(sx, sy);
+                    ctx.quadraticCurveTo(cx, cy, ex, ey);
+                    ctx.strokeStyle = 'rgba(0, 180, 255, 0.2)';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+                }
+                ctx.restore();
+
+                ctx.beginPath();
+                ctx.arc(cx, cy, r * 1.02, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(0, 200, 255, 0.95)';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(cx, cy, r * 1.09, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(0, 140, 255, 0.7)';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.fillStyle = '#000000';
+                ctx.fill();
+
+                // МЯГКИЙ СВЕТ ОТ КОЛЬЦА ВНИЗ
+                ctx.save();
+                
+                const ringGlow = ctx.createRadialGradient(cx, cy + r * 0.2, r * 0.6, cx, cy + r * 0.2, r * 1.8);
+                ringGlow.addColorStop(0, 'rgba(100, 200, 255, 0.15)');
+                ringGlow.addColorStop(0.5, 'rgba(50, 150, 255, 0.06)');
+                ringGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = ringGlow;
+                ctx.beginPath();
+                ctx.arc(cx, cy + r * 0.2, r * 1.8, 0, Math.PI * 2);
+                ctx.fill();
+
+                for (let i = 0; i < 3; i++) {
+                    const yStart = cy + r * 0.3;
+                    const yEnd = H;
+                    const stripeWidth = r * (0.4 + i * 0.3);
+                    const alpha = 0.04 - i * 0.01;
+                    
+                    const lightStripe = ctx.createLinearGradient(cx, yStart, cx, yEnd);
+                    lightStripe.addColorStop(0, `rgba(100, 200, 255, ${alpha * 2})`);
+                    lightStripe.addColorStop(0.3, `rgba(60, 160, 255, ${alpha})`);
+                    lightStripe.addColorStop(1, 'rgba(0, 80, 200, 0)');
+                    
+                    ctx.fillStyle = lightStripe;
+                    ctx.beginPath();
+                    ctx.moveTo(cx - stripeWidth, yStart);
+                    ctx.lineTo(cx + stripeWidth, yStart);
+                    ctx.lineTo(cx + stripeWidth * 3, yEnd);
+                    ctx.lineTo(cx - stripeWidth * 3, yEnd);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                const underGlow = ctx.createRadialGradient(cx, cy + r * 0.5, r * 0.2, cx, cy + r * 0.5, r * 1.5);
+                underGlow.addColorStop(0, 'rgba(120, 210, 255, 0.12)');
+                underGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = underGlow;
+                ctx.beginPath();
+                ctx.arc(cx, cy + r * 0.5, r * 1.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+            }
+
+            function drawNebulae(t) {
+                nebulae.forEach(p => {
+                    p.life += p.speed;
+                    const alpha = p.alpha * (0.5 + 0.5 * Math.sin(p.life));
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(100, 160, 255, ${alpha})`;
+                    ctx.fill();
+                });
+            }
+
+            function animate(ts) {
+                const t = ts / 1000;
+                ctx.clearRect(0, 0, W, H);
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#000810');
+                bg.addColorStop(1, '#000000');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                drawStars(t);
+                drawNebulae(t);
+                drawBlackHole(t);
+                requestAnimationFrame(animate);
+            }
+            requestAnimationFrame(animate);
+
+            window.addEventListener('resize', () => {
+                resize();
+                bh.x = W * 0.5;
+                bh.y = H * 0.45;
+                bh.radius = Math.min(W, H) * 0.22;
+                diskParticles.length = 0;
+                for (let i = 0; i < diskParticleCount; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const dist = bh.radius * (1.1 + Math.random() * 2.0);
+                    diskParticles.push({
+                        angle, dist,
+                        speed: 0.002 + Math.random() * 0.007,
+                        size: 0.3 + Math.random() * 1.9,
+                        brightness: 0.6 + Math.random() * 0.4,
+                    });
+                }
+                createStars();
+                nebulae.length = 0;
+                for (let i = 0; i < 600; i++) {
+                    const useBH = Math.random() < 0.5;
+                    let x, y;
+                    if (useBH) {
+                        const angle = Math.random() * Math.PI * 2;
+                        const dist = bh.radius * (2.5 + Math.random() * 7);
+                        x = bh.x + Math.cos(angle) * dist;
+                        y = bh.y + Math.sin(angle) * dist * 0.7;
+                    } else {
+                        x = Math.random() * W;
+                        y = Math.random() * H;
+                    }
+                    nebulae.push({
+                        x, y,
+                        r: 0.3 + Math.random() * 3.5,
+                        alpha: 0.04 + Math.random() * 0.18,
+                        life: Math.random() * 100,
+                        speed: 0.001 + Math.random() * 0.008,
+                    });
+                }
+            });
+
+            // --- МУЗЫКА (БЕЗ ЗАТУХАНИЙ) ---
+            const bgMusic = document.getElementById('bgMusic');
+            let musicStarted = false;
+
+            function startMusic() {
+                if (musicStarted) return;
+                musicStarted = true;
+                bgMusic.volume = 1.0;
+                bgMusic.play().catch(e => console.log('Play prevented:', e));
+            }
+
+            document.addEventListener('click', startMusic, { once: true });
+            document.addEventListener('touchstart', startMusic, { once: true });
+            document.addEventListener('keydown', startMusic, { once: true });
+
+            // --- ОСТАЛЬНОЕ ---
+            const textCard = document.getElementById('textCard');
+            const textBackdrop = document.getElementById('textBackdrop');
+            const originalMainHTML = textCard.innerHTML;
+
+            const hisPhoto = document.getElementById('hisPhoto');
+            const herPhoto = document.getElementById('herPhoto');
+
+            function positionPinnedPhotos() {
+                const cardRect = textCard.getBoundingClientRect();
+                const photoSize = 150;
+                
+                hisPhoto.style.left = (cardRect.right - photoSize/2) + 'px';
+                hisPhoto.style.top = (cardRect.top - photoSize/2) + 'px';
+                
+                herPhoto.style.left = (cardRect.left - photoSize/2) + 'px';
+                herPhoto.style.top = (cardRect.bottom - photoSize/2) + 'px';
+            }
+
+            function showPinnedPhotos() {
+                positionPinnedPhotos();
+                hisPhoto.classList.add('visible');
+                herPhoto.classList.add('visible');
+            }
+
+            function hidePinnedPhotos() {
+                hisPhoto.classList.remove('visible');
+                herPhoto.classList.remove('visible');
+            }
+
+            window.addEventListener('resize', () => {
+                if (textBackdrop.classList.contains('active')) positionPinnedPhotos();
+            });
+            textCard.addEventListener('scroll', () => {
+                if (textBackdrop.classList.contains('active')) positionPinnedPhotos();
+            });
+
+            const photoTexts = {
+                photo1: `Мне кажется, что счастье — это совсем не что-то большое. Счастье — это просто знать, что где-то есть ты. Даже если между нами сейчас расстояние, моё сердце всё равно тянется только к тебе. И почему-то рядом с мыслью о тебе весь мир становится спокойнее, а каждый день — теплее. ❤️`,
+                photo2: `Есть люди, которые приходят в жизнь и меняют её громко. А есть ты... Ты появилась так тихо, что я даже не заметил, в какой момент стала частью каждого моего дня. Теперь любое красивое место, любая песня, любая мысль первым делом напоминает мне о тебе. И, наверное, именно тогда я понял, что дом — это не место. Дом — это человек, рядом с которым сердце чувствует себя спокойно. Для меня этим человеком стала ты. ❤️`,
+                photo3: `Самое тёплое место на всём свете — рядом с тем, кого любишь. Там, где не нужны лишние слова, где достаточно просто прижаться друг к другу и почувствовать спокойствие. В такие моменты понимаешь, что счастье никогда не было чем-то сложным. Оно всегда было очень простым — быть рядом с человеком, которого любишь всем сердцем. И именно такое счастье я хочу прожить вместе с тобой. ❤️`,
+                photo4: `Пусть проходят годы, меняется всё вокруг, но я хочу, чтобы мы всегда смотрели друг на друга так же, как сейчас. Чтобы в твоих глазах я всегда видел тот самый тёплый свет, который заставляет моё сердце улыбаться, а в моих глазах ты всегда находила своё спокойствие, свою любовь и своё место. Хочу, чтобы, сколько бы времени ни прошло, мы продолжали светиться друг для друга так же ярко, как в самом начале. Ведь именно такой я вижу нашу любовь — когда весь мир может меняться, а мы по-прежнему остаёмся тем самым светом друг для друга. ❤️`
+            };
+
+            const emojiSets = {
+                photo1: ['🐱', '🐾', '✨', '🐱'],
+                photo2: ['🌙', '✨', '💫', '🌙'],
+                photo3: ['💕', '🌸', '🌷', '💕'],
+                photo4: ['🌟', '💖', '✨', '🌟']
+            };
+
+            document.querySelectorAll('.floating-photo').forEach(photo => {
+                photo.addEventListener('click', () => {
+                    const text = photoTexts[photo.id];
+                    const emojis = emojiSets[photo.id];
+                    textCard.innerHTML = `
+                        <div class="photo-decor">
+                            <span class="decor-emoji e1">${emojis[0]}</span>
+                            <span class="decor-emoji e2">${emojis[1]}</span>
+                            <span class="decor-emoji e3">${emojis[2]}</span>
+                            <span class="decor-emoji e4">${emojis[3]}</span>
+                            <div class="photo-text">
+                                <h2>˗ˏˋ ♡ ˎˊ˗</h2>
+                                <p>${text}</p>
+                                <div class="heart-end">❤️</div>
+                            </div>
+                        </div>
+                    `;
+                    hidePinnedPhotos();
+                    document.getElementById('textBackdrop').classList.add('active');
+                    document.getElementById('closeBtn').classList.add('active');
+                    textCard.scrollTop = 0;
+                });
+            });
+
+            const starBtn = document.getElementById('specialStar');
+            const closeBtn = document.getElementById('closeBtn');
+            const hintEl = document.getElementById('hint');
+
+            function open() {
+                textCard.innerHTML = originalMainHTML;
+                textBackdrop.classList.add('active');
+                closeBtn.classList.add('active');
+                hintEl.style.opacity = '0';
+                textCard.scrollTop = 0;
+                setTimeout(showPinnedPhotos, 100);
+            }
+            function close() {
+                textBackdrop.classList.remove('active');
+                closeBtn.classList.remove('active');
+                hintEl.style.opacity = '1';
+                hidePinnedPhotos();
+            }
+            starBtn.addEventListener('click', open);
+            closeBtn.addEventListener('click', close);
+            textBackdrop.addEventListener('click', e => {
+                if (e.target === textBackdrop) close();
+            });
+        })();
+    </script>
+</body>
+</html>
